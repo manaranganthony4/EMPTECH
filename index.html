@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> HUMSS CAFÉ </title>
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Sora:wght@300&display=swap" rel="stylesheet">
+    
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .bg-layer {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background-size: cover;
+        background-position: center;
+        filter: blur(15px);
+        z-index: -1;
+        transform: scale(1.1);
+        transition: opacity 0.8s ease;
+    }
+    #bg-1 { background-image: url('humss bg 1.jpg'); opacity: 1; }
+    #bg-2 { background-image: url('humss bg 2.jpg'); opacity: 0; }
+    #bg-3 { background-image: url('humss bg 3.jpg'); opacity: 0; }
+	#bg-4 { background-image: url('humss bg 4.jpg'); opacity: 0; }
+	#bg-5 { background-image: url('humss bg 5.jpg'); opacity: 0; }
+	#bg-6 { background-image: url('humss bg 6.jpg'); opacity: 0; }
+
+    .main-wrapper {
+        width: 100%;
+        height: 600vh; 
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .section {
+        width: 100%;
+        height: 100vh;
+        position: relative;
+    }
+
+    .section-1 { 
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .section-2, .section-3, .section-4, .section-5, .section-6 {
+        display: block; 
+        overflow-y: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .section-2::-webkit-scrollbar, .section-3::-webkit-scrollbar
+	.section-4::-webkit-scrollbar, .section-5::-webkit-scrollbar,
+	.section-6::-webkit-scrollbar { display: none; }
+
+    .hero-title {
+        font-family: 'Red Hat Display', sans-serif;
+        font-weight: 700; color: white;
+        font-size: 4rem; text-transform: uppercase;
+        margin: 0; text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero-tagline {
+        font-family: 'Sora', sans-serif;
+        font-weight: 300; color: white;
+        font-size: 1.2rem; letter-spacing: 0.15em;
+        margin-top: 1px;
+    }
+
+    .menu-text {
+        font-family: 'Sora', sans-serif;
+        font-weight: 300; color: white;
+        font-size: 0.9rem; letter-spacing: 0.1em;
+        opacity: 0.8;
+    }
+
+    .button-container {
+        display: flex; justify-content: center;
+        align-items: center; gap: 40px;
+        margin-top: 15px; padding: 40px; 
+    }
+
+    .custom-button {
+        width: 160px; height: 160px;
+        object-fit: contain; cursor: pointer;
+        transition: transform 0.3s ease;
+        filter: drop-shadow(1px 0 0 white) drop-shadow(-1px 0 0 white) drop-shadow(0 1px 0 white) drop-shadow(0 -1px 0 white);
+    }
+    .custom-button:hover { transform: scale(1.2); }
+
+    /* Transition classes */
+    .slide-to-2 { transform: translateY(-100vh); }
+    .slide-to-3 { transform: translateY(-200vh); }
+	.slide-to-4 { transform: translateY(-300vh); }
+	.slide-to-5 { transform: translateY(-400vh); }
+	.slide-to-6 { transform: translateY(-500vh); }
+
+    .content-flex-container {
+        display: flex; align-items: flex-start;
+        justify-content: center; gap: 50px;
+        max-width: 95vw; margin: 0 auto;
+        padding: 25px 0;
+    }
+
+    .arceo-button-wrapper { flex: 0 0 200px; display: flex; justify-content: center; }
+
+    .arceo-button {
+        height: 14vh; object-fit: contain; cursor: pointer;
+        transition: all 0.4s ease;
+        filter: drop-shadow(0 0 10px rgba(255,255,255,0.5)) drop-shadow(1px 0 0 white) drop-shadow(-1px 0 0 white) drop-shadow(0 1px 0 white) drop-shadow(0 -1px 0 white);
+    }
+    .arceo-button:hover { transform: scale(1.05); filter: drop-shadow(0 0 25px white); }
+
+    .text-block { text-align: left; max-width: 800px; flex: 1; }
+
+    .smooth-line {
+        width: 100%; height: 1.2px;
+        background: linear-gradient(90deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 100%);
+        margin: 12px 0; border: none;
+    }
+
+    .item-title { font-family: 'Red Hat Display', sans-serif; color: white; font-size: 1.2rem; margin: 0; }
+    .item-description { font-family: 'Sora', sans-serif; font-weight: 300; color: white; font-size: 0.9rem; line-height: 1.6; opacity: 0.75; text-align: justify; }
+
+    #photo-overlay {
+        position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+        display: flex; justify-content: center; align-items: center;
+        background: rgba(0, 0, 0, 0.9); z-index: 99999;
+        opacity: 0; visibility: hidden; transition: opacity 0.4s ease; cursor: pointer;
+    }
+    #photo-overlay.active { opacity: 1; visibility: visible; }
+    .popup-photo { max-width: 85vw; max-height: 85vh; border-radius: 25px; transform: scale(0.8); transition: transform 0.4s ease; }
+    #photo-overlay.active .popup-photo { transform: scale(1); }
+    
+    .back-home-btn { display: inline-block; cursor: pointer; padding: 10px 20px; transition: all 0.3s ease; }
+    .back-home-btn:hover { letter-spacing: 0.2em; text-shadow: 0 0 10px white; opacity: 1; }
+	
+	.audio-control {
+        position: fixed;
+        bottom: 30px;
+        left: 30px;
+        z-index: 10000;
+        width: 48px;
+        height: 48px;
+        background: rgba(111, 78, 55, 0.15); 
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(245, 230, 202, 0.4);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .audio-control:hover {
+        background: rgba(111, 78, 55, 0.4); 
+        transform: scale(1.1);
+        box-shadow: 0 0 15px rgba(245, 230, 202, 0.2);
+    }
+
+    .audio-icon {
+        width: 20px;
+        height: 20px;
+        fill: #F5E6CA;
+        transition: fill 0.3s ease;
+    }
+</style>
+</head>
+
+<body>
+
+    <div id="bg-1" class="bg-layer"></div>
+    <div id="bg-2" class="bg-layer"></div>
+    <div id="bg-3" class="bg-layer"></div>
+	<div id="bg-4" class="bg-layer"></div>
+	<div id="bg-5" class="bg-layer"></div>
+	<div id="bg-6" class="bg-layer"></div>
+	
+	<audio id="cafe-audio" loop>
+		<source src="humss aud.mp3" type="audio/mpeg">
+		</audio>
+
+	<div class="audio-control" onclick="toggleAudio()">
+		<svg id="audio-svg" class="audio-icon" viewBox="0 0 24 24">
+			<path id="audio-path" d="M8 5v14l11-7z"/>
+		</svg>
+	</div>
+
+    <div id="photo-overlay" onclick="closePhoto()">
+        <img src="" class="popup-photo" id="expanded-img">
+    </div>
+
+    <div class="main-wrapper" id="page-wrapper">
+        
+        <div class="section section-1">
+            <div style="text-align: center;">
+                <h1 class="hero-title">WELCOME TO OUR CAFÉ!</h1>
+                <p class="hero-tagline">Where we brew with intent.</p>
+                <div class="button-container">
+                    <img src="humss button 1.png" class="custom-button" onclick="showSection(2)">
+                    <img src="humss button 2.png" class="custom-button" onclick="showSection(3)">
+                    <img src="humss button 3.png" class="custom-button" onclick="showSection(4)">
+                    <img src="humss button 4.png" class="custom-button" onclick="showSection(5)">
+                    <img src="humss button 5.png" class="custom-button" onclick="showSection(6)">
+                </div>
+                <p class="menu-text">View our menu!</p>
+            </div>
+        </div>
+
+        <div class="section section-2">
+            <div style="width: 100%; padding: 60px 0 100px 0;">
+                <h1 class="hero-title" style="text-align: center; margin-bottom: 30px;">Arceo’s Selection</h1>
+                
+                <div class="content-flex-container" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <div class="arceo-button-wrapper"><img src="humss arceo 1.png" class="arceo-button" onclick="openPhoto('humss arceo pic 1.jpg')"></div>
+                    <div class="text-block">
+                        <h2 class="item-title">Finish Line Linguine</h2>
+                        <hr class="smooth-line">
+                        <p class="item-description">The fun run was very enjoyable, especially when all the ADP students ran together around 4:30 with their 
+						classmates, though some fell behind while others took the lead. Even with exhaustion, everyone pushed on, and with some riding 
+						tricycles and others walking, the event was truly memorable.</p>
+                    </div>
+                </div>
+
+                <div class="content-flex-container" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <div class="arceo-button-wrapper"><img src="humss arceo 2.png" class="arceo-button" onclick="openPhoto('humss arceo pic 2.jpg')"></div>
+                    <div class="text-block">
+                        <h2 class="item-title">Clock-In Latte</h2>
+                        <hr class="smooth-line">
+                        <p class="item-description">On the first day of Grade 12 immersion, I realized that being a police officer is not as easy as it seems, 
+						as I witnessed how hard they work to fulfill their duties under the law. This experience gave me a deeper appreciation for their 
+						dedication and commitment.</p>
+                    </div>
+                </div>
+                
+                <div class="content-flex-container" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <div class="arceo-button-wrapper"><img src="humss arceo 3.png" class="arceo-button" onclick="openPhoto('humss arceo pic 3.jpg')"></div>
+                    <div class="text-block">
+                        <h2 class="item-title">Swish & Spread</h2>
+                        <hr class="smooth-line">
+                        <p class="item-description">The Grade 11 basketball tryout was also a great experience, marking the first time I tried out for ADP. Although we were not fortunate enough to be selected, what mattered most was that we gave our very best.</p>
+                    </div>
+                </div>
+
+                <div class="content-flex-container" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <div class="arceo-button-wrapper"><img src="humss arceo 4.png" class="arceo-button" onclick="openPhoto('humss arceo pic 4.jpg')"></div>
+                    <div class="text-block">
+                        <h2 class="item-title">Berry Good Memories</h2>
+                        <hr class="smooth-line">
+                        <p class="item-description">As Grade 12 approached, this was truly a memorable moment for Ma’am Reg’s HUMSS B, with almost all the boys gathered at the back—some easily irritated, others quick to laugh, one giving guidance while others followed. The energy was contagious, and if there’s one memory I’d want to relive, it would be this.</p>
+                    </div>
+                </div>
+                
+                <div class="content-flex-container">
+                    <div class="arceo-button-wrapper"><img src="humss arceo 5.png" class="arceo-button" onclick="openPhoto('humss arceo pic 5.jpg')"></div>
+                    <div class="text-block">
+                        <h2 class="item-title">Green After Dusk</h2>
+                        <hr class="smooth-line">
+                        <p class="item-description">Senior Night during Grade 11 is also one of the evenings I will never forget, as I spent it with my friends and classmates who were all enjoying and celebrating together. Almost everyone was laughing and having a great time, making it one of my most cherished memories in ADP.</p>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 50px;">
+                    <p class="menu-text back-home-btn" onclick="goBack()">← BACK TO HOME</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section section-3">
+            <div style="width: 100%; padding: 60px 0 100px 0;">
+                <h1 class="hero-title" style="text-align: center; margin-bottom: 30px;">From Pangilinan’s Table</h1>
+                
+                <div class="content-flex-container">
+                    <div class="arceo-button-wrapper">
+                        <img src="humss aaron 1.png" class="arceo-button" onclick="openPhoto('humss aaron pic 1.jpg')">
+                    </div>
+                    <div class="text-block">
+                        <h2 class="item-title">Career Crunch</h2>
+                        <hr class="smooth-line">
+                        <p class="item-description">Grade 12 Career Guidance was a meaningful experience for me, as I felt proud wearing the uniform of my dream profession. It inspired me even more to pursue my goals and turn that aspiration into reality.</p>
+                    </div>
+                </div>
+				
+				<div class="content-flex-container" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+			<div class="arceo-button-wrapper">
+				<img src="humss aaron 2.png" class="arceo-button" onclick="openPhoto('humss aaron pic 2.jpg')">
+			</div>
+			<div class="text-block">
+				<h2 class="item-title">Panelists’ Pour</h2>
+				<hr class="smooth-line">
+				<p class="item-description">The Grade 12 PR2 Final Defense was a nerve-wracking experience, as I felt extremely anxious while presenting our study. Despite the nervousness, it became a valuable moment that strengthened my confidence and composure.</p>
+			</div>
+		</div>
+
+		<div class="content-flex-container" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+			<div class="arceo-button-wrapper">
+				<img src="humss aaron 3.png" class="arceo-button" onclick="openPhoto('humss aaron pic 3.jpg')">
+			</div>
+			<div class="text-block">
+				<h2 class="item-title">Picture-Perfect Macarons</h2>
+				<hr class="smooth-line">
+				<p class="item-description">The Grade 12 PR2 Final Defense was a nerve-wracking experience, as I felt extremely anxious while presenting our study. Despite the nervousness, it became a valuable moment that strengthened my confidence and composure.</p>
+			</div>
+		</div>
+
+		<div class="content-flex-container" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+			<div class="arceo-button-wrapper">
+				<img src="humss aaron 4.png" class="arceo-button" onclick="openPhoto('humss aaron pic 4.jpg')">
+			</div>
+			<div class="text-block">
+				<h2 class="item-title">The Title Toss</h2>
+				<hr class="smooth-line">
+				<p class="item-description">The Grade 12 Title Defense was a significant academic milestone where we presented and justified our proposed research study. Although it was a tense experience, it marked the beginning of our research journey and strengthened our determination to succeed.</p>
+			</div>
+		</div>
+
+		<div class="content-flex-container" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+			<div class="arceo-button-wrapper">
+				<img src="humss aaron 5.png" class="arceo-button" onclick="openPhoto('humss aaron pic 5.jpg')">
+			</div>
+			<div class="text-block">
+				<h2 class="item-title">Tangy Track</h2>
+				<hr class="smooth-line">
+				<p class="item-description">The Grade 12 Fun Run was an exciting and energetic event that brought everyone together early in the morning. It was a refreshing experience filled with laughter, teamwork, and shared determination as we crossed the finish line side by side.</p>
+			</div>
+		</div>
+
+                <div style="text-align: center; margin-top: 50px;">
+                    <p class="menu-text back-home-btn" onclick="goBack()">← BACK TO HOME</p>
+                </div>
+            </div>
+        </div>
+		
+		<div class="section section-4">
+    <div style="width: 100%; padding: 60px 0 100px 0;">
+        <h1 class="hero-title" style="text-align: center; margin-bottom: 30px;">Curated by Pangilinan</h1>
+        
+        <div class="content-flex-container">
+            <div class="arceo-button-wrapper">
+                <img src="humss jd 1.png" class="arceo-button" onclick="openPhoto('humss jd pic 1.jpg')">
+            </div>
+            <div class="text-block">
+                <h2 class="item-title">The Power Plate</h2>
+                <hr class="smooth-line">
+                <p class="item-description">The Grade 12 Final Defense was an intense experience, filled with nervous anticipation as I presented my work. Despite the anxiety, it became an important moment of growth and accomplishment.</p>
+            </div>
+        </div>
+		
+				<div class="content-flex-container" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+			<div class="arceo-button-wrapper">
+				<img src="humss jd 2.png" class="arceo-button" onclick="openPhoto('humss jd pic 2.jpg')">
+			</div>
+			<div class="text-block">
+				<h2 class="item-title">Defense Delight</h2>
+				<hr class="smooth-line">
+				<p class="item-description">The Grade 12 Title Defense was a challenging yet rewarding experience, as I presented and defended my research proposal. The process tested my knowledge and confidence, marking a key step in my academic journey.</p>
+			</div>
+		</div>
+
+		<div class="content-flex-container" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+			<div class="arceo-button-wrapper">
+				<img src="humss jd 3.png" class="arceo-button" onclick="openPhoto('humss jd pic 3.jpg')">
+			</div>
+			<div class="text-block">
+				<h2 class="item-title">Director’s Blend</h2>
+				<hr class="smooth-line">
+				<p class="item-description">Filming a video for our PETA was an engaging and hands-on experience that allowed me to actively participate in creating meaningful content. It was both fun and educational, giving me insight into teamwork and the importance of conveying a clear message.</p>
+			</div>
+		</div>
+
+		<div class="content-flex-container" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+			<div class="arceo-button-wrapper">
+				<img src="humss jd 4.png" class="arceo-button" onclick="openPhoto('humss jd pic 4.jpg')">
+			</div>
+			<div class="text-block">
+				<h2 class="item-title">Creamy Getaway</h2>
+				<hr class="smooth-line">
+				<p class="item-description">The retreat at Puntabelle Resort was a relaxing and memorable experience, offering a perfect break to bond with friends and classmates. It combined fun activities with moments of reflection, making it both enjoyable and meaningful.</p>
+			</div>
+		</div>
+
+		<div class="content-flex-container" style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+			<div class="arceo-button-wrapper">
+				<img src="humss jd 5.png" class="arceo-button" onclick="openPhoto('humss jd pic 5.jpg')">
+			</div>
+			<div class="text-block">
+				<h2 class="item-title">Career Crescent</h2>
+				<hr class="smooth-line">
+				<p class="item-description">Career Guidance was an insightful experience that allowed me to explore different professions and reflect on my future goals. It provided valuable advice and inspiration to help me plan the next steps in my academic and career journey.</p>
+			</div>
+		</div>
+
+        <div style="text-align: center; margin-top: 50px;">
+            <p class="menu-text back-home-btn" onclick="goBack()">← BACK TO HOME</p>
+        </div>
+    </div>
+</div>
+
+	<div class="section section-5">
+		<div style="width: 100%; padding: 60px 0 100px 0;">
+			<h1 class="hero-title" style="text-align: center; margin-bottom: 30px;">MANARANG’S PICKS</h1>
+			
+			<div class="content-flex-container">
+				<div class="arceo-button-wrapper">
+					<img src="humss oyo 1.png" class="arceo-button" class="arceo-button" onclick="openPhoto('humss oyo pic 1.jpg')">
+				</div>
+				<div class="text-block">
+					<h2 class="item-title">Trail Treat</h2>
+					<hr class="smooth-line">
+					<p class="item-description">The Grade 11 field trip was an educational and enjoyable experience that allowed us to learn outside the classroom. It provided opportunities for exploration, bonding with classmates, and creating lasting memories.</p>
+				</div>
+			</div>
+			
+			<div class="content-flex-container">
+				<div class="arceo-button-wrapper">
+					<img src="humss oyo 2.png" class="arceo-button" class="arceo-button" onclick="openPhoto('humss oyo pic 2.jpg')">
+				</div>
+				<div class="text-block">
+					<h2 class="item-title">Bonding Brew</h2>
+					<hr class="smooth-line">
+					<p class="item-description">The retreat was a refreshing and meaningful experience, offering time for reflection, team-building, and bonding with classmates. It combined relaxation with activities that strengthened our connections and created lasting memories.</p>
+				</div>
+			</div>
+			
+			<div class="content-flex-container">
+				<div class="arceo-button-wrapper">
+					<img src="humss oyo 3.png" class="arceo-button" class="arceo-button" onclick="openPhoto('humss oyo pic 3.jpg')">
+				</div>
+				<div class="text-block">
+					<h2 class="item-title">Butter Through It</h2>
+					<hr class="smooth-line">
+					<p class="item-description">Work immersion was a valuable experience that allowed me to gain practical skills and firsthand insight into a professional environment. It helped me understand the demands of the workplace while applying what I learned in school.</p>
+				</div>
+			</div>
+			
+			<div class="content-flex-container">
+				<div class="arceo-button-wrapper">
+					<img src="humss oyo 4.png" class="arceo-button" class="arceo-button" onclick="openPhoto('humss oyo pic 4.jpg')">
+				</div>
+				<div class="text-block">
+					<h2 class="item-title">The Giving Brownie</h2>
+					<hr class="smooth-line">
+					<p class="item-description">The weekly church visits for the MIL subject were a meaningful experience that deepened my understanding of faith and reflection. It provided a calm and thoughtful environment to connect with spiritual lessons and personal growth.</p>
+				</div>
+			</div>
+			
+			<div class="content-flex-container">
+				<div class="arceo-button-wrapper">
+					<img src="humss oyo 5.png" class="arceo-button" class="arceo-button" onclick="openPhoto('humss oyo pic 5.jpg')">
+				</div>
+				<div class="text-block">
+					<h2 class="item-title">Sprint Roll</h2>
+					<hr class="smooth-line">
+					<p class="item-description">The Fun Run was an exciting and energetic event that brought everyone together to participate and enjoy. It was filled with laughter, teamwork, and memorable moments shared with friends and classmates.</p>
+				</div>
+			</div>
+
+			<div style="text-align: center; margin-top: 50px;">
+				<p class="menu-text back-home-btn" onclick="goBack()">← BACK TO HOME</p>
+			</div>
+		</div>
+	</div>
+	
+	<div class="section section-6">
+		<div style="width: 100%; padding: 60px 0 100px 0;">
+			<h1 class="hero-title" style="text-align: center; margin-bottom: 30px;">RAMOS’S EDITION</h1>
+			
+			<div class="content-flex-container">
+				<div class="arceo-button-wrapper">
+					<img src="humss eben 1.png" class="arceo-button" onclick="openPhoto('humss eben pic 1.jpg')">
+				</div>
+				<div class="text-block">
+					<h2 class="item-title">Bites of Culture</h2>
+					<hr class="smooth-line">
+					<p class="item-description">Buwan ng Wika was a vibrant and engaging celebration of Filipino language and culture. It offered an opportunity to appreciate traditions, showcase talents, and foster a sense of pride in our heritage.</p>
+				</div>
+			</div>
+			
+						<div class="content-flex-container">
+				<div class="arceo-button-wrapper">
+					<img src="humss eben 2.png" class="arceo-button" onclick="openPhoto('humss eben pic 2.jpg')">
+				</div>
+				<div class="text-block">
+					<h2 class="item-title">Stacked Wishes</h2>
+					<hr class="smooth-line">
+					<p class="item-description">Ma’am Regina’s birthday celebration was a joyful and memorable event shared with our classmates. It was filled with laughter, well-wishes, and a warm sense of camaraderie.</p>
+				</div>
+			</div>
+			
+						<div class="content-flex-container">
+				<div class="arceo-button-wrapper">
+					<img src="humss eben 3.png" class="arceo-button" onclick="openPhoto('humss eben pic 3.jpg')">
+				</div>
+				<div class="text-block">
+					<h2 class="item-title">Before Bell Bite</h2>
+					<hr class="smooth-line">
+					<p class="item-description">Hanging out with friends before school was a fun and relaxed experience, full of laughter and casual conversations. It was a simple yet memorable way to start the day together.</p>
+				</div>
+			</div>
+			
+						<div class="content-flex-container">
+				<div class="arceo-button-wrapper">
+					<img src="humss eben 4.png" class="arceo-button" onclick="openPhoto('humss eben pic 4.jpg')">
+				</div>
+				<div class="text-block">
+					<h2 class="item-title">Citrus Connections</h2>
+					<hr class="smooth-line">
+					<p class="item-description">The acquaintance party was a lively and enjoyable event that allowed us to meet new people and strengthen friendships. It was filled with laughter, conversations, and memorable moments.</p>
+				</div>
+			</div>
+			
+						<div class="content-flex-container">
+				<div class="arceo-button-wrapper">
+					<img src="humss eben 5.png" class="arceo-button" onclick="openPhoto('humss eben pic 5.jpg')">
+				</div>
+				<div class="text-block">
+					<h2 class="item-title">Toast to Success</h2>
+					<hr class="smooth-line">
+					<p class="item-description">The Final Defense was an intense and important academic experience where I presented and justified my research. Despite the pressure, it became a valuable opportunity to demonstrate my knowledge and skills.</p>
+				</div>
+			</div>
+
+			<div style="text-align: center; margin-top: 50px;">
+				<p class="menu-text back-home-btn" onclick="goBack()">← BACK TO HOME</p>
+			</div>
+		</div>
+	</div>
+
+</div>
+
+    <script>
+	function showSection(sectionNum) {
+			const wrapper = document.getElementById('page-wrapper');
+
+			wrapper.classList.remove('slide-to-2', 'slide-to-3', 'slide-to-4', 'slide-to-5', 'slide-to-6');
+			
+			if(sectionNum > 1) {
+				wrapper.classList.add('slide-to-' + sectionNum);
+			}
+
+			for (let i = 1; i <= 6; i++) {
+				const bg = document.getElementById('bg-' + i);
+				if (bg) bg.style.opacity = (i === sectionNum) ? '1' : '0';
+			}
+		}
+
+		function goBack() {
+			showSection(1);
+			const sections = document.querySelectorAll('.section');
+			sections.forEach(s => s.scrollTop = 0);
+		}
+
+    function openPhoto(src) {
+        document.getElementById('expanded-img').src = src; 
+        document.getElementById('photo-overlay').classList.add('active');
+    }
+
+    function closePhoto() {
+        document.getElementById('photo-overlay').classList.remove('active');
+    }
+	
+	const audio = document.getElementById('cafe-audio');
+		const audioPath = document.getElementById('audio-path');
+
+		function toggleAudio() {
+			if (audio.paused) {
+				audio.play();
+				audioPath.setAttribute('d', 'M6 19h4V5H6v14zm8-14v14h4V5h-4z');
+			} else {
+				audio.pause();
+				audioPath.setAttribute('d', 'M8 5v14l11-7z');
+			}
+		}
+    </script>
+</body>
+</html>
